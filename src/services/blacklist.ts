@@ -22,7 +22,7 @@ export class BlacklistService {
 
     // GET /blacklist/{entryId}
     async get(entryId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("GET", `/blacklist/${entryId}`);
+        return this.http.request("GET", `/blacklist/${encodeURIComponent(entryId)}`);
     }
 
     // POST /blacklist
@@ -32,6 +32,6 @@ export class BlacklistService {
 
     // DELETE /blacklist/{entryId}
     async delete(entryId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("DELETE", `/blacklist/${entryId}`);
+        return this.http.request("DELETE", `/blacklist/${encodeURIComponent(entryId)}`);
     }
 }

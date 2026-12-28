@@ -1,3 +1,5 @@
+export const DEFAULT_BASE_URL = "https://sellium.site/api/v1";
+
 export type Json =
     | null
     | boolean
@@ -18,7 +20,7 @@ export type SelliumErrorEnvelope = {
     error?: {
         code?: string;
         message?: string;
-        details?: any;
+        [extra: string]: any;
     };
 };
 
@@ -27,6 +29,7 @@ export type SelliumEnvelope<TData = any> = SelliumSuccessEnvelope<TData> | Selli
 export type RateLimit = {
     limit: number;
     remaining: number;
+    /** When the current window resets, as a Unix timestamp in seconds (not a countdown). */
     resetSec: number;
 };
 
@@ -39,7 +42,8 @@ export type ResponseMeta = {
 export type FetchLike = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
 
 export type ClientOptions = {
-    baseUrl: string;
+    /** Defaults to `https://sellium.site/api/v1`. */
+    baseUrl?: string;
     apiKey: string;
     storeId: string;
     userAgent?: string;

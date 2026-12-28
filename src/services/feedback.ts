@@ -26,11 +26,11 @@ export class FeedbackService {
 
     // GET /feedback/{feedbackId}
     async get(feedbackId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("GET", `/feedback/${feedbackId}`);
+        return this.http.request("GET", `/feedback/${encodeURIComponent(feedbackId)}`);
     }
 
     // PATCH /feedback/{feedbackId}
     async update(feedbackId: string, payload: Record<string, any>): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("PATCH", `/feedback/${feedbackId}`, { body: payload });
+        return this.http.request("PATCH", `/feedback/${encodeURIComponent(feedbackId)}`, { body: payload });
     }
 }

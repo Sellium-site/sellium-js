@@ -1,4 +1,3 @@
-// src/http.ts
 
 import { APIError } from "./errors"
 import type {
@@ -8,22 +7,23 @@ import type {
     ResponseMeta,
     SelliumEnvelope,
 } from "./types"
-import { buildQuery, parseRateLimit } from "./types"
+import { DEFAULT_BASE_URL, buildQuery, parseRateLimit } from "./types"
+import { VERSION } from "./version"
 
 export class HTTPClient {
     private readonly baseUrl: string
     private readonly apiKey: string
-    private readonly storeId: string
+    public readonly storeId: string
     private readonly userAgent: string
     private readonly timeoutMs: number
 
     private readonly fetchImpl: FetchLike
 
     constructor(opts: ClientOptions) {
-        this.baseUrl = opts.baseUrl.replace(/\/+$/, "")
+        this.baseUrl = (opts.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "")
         this.apiKey = opts.apiKey
         this.storeId = opts.storeId
-        this.userAgent = opts.userAgent ?? "@sellium/sdk"
+        this.userAgent = opts.userAgent ?? `@sellium/sdk/${VERSION}`
         this.timeoutMs = opts.timeoutMs ?? 30_000
 
         const f =
@@ -63,6 +63,7 @@ export class HTTPClient {
         const t = setTimeout(() => controller.abort(), this.timeoutMs)
 
         let resp: Response
+        let text: string
         try {
             resp = await this.fetchImpl(url, {
                 method,
@@ -70,8 +71,9 @@ export class HTTPClient {
                 body,
                 signal: controller.signal,
             })
+            // Read inside the timeout: a server can send headers and then stall.
+            text = await resp.text()
         } catch (e: any) {
-            clearTimeout(t)
             throw new APIError(0, "NETWORK_ERROR", e?.message ?? "Network error", e)
         } finally {
             clearTimeout(t)
@@ -82,8 +84,6 @@ export class HTTPClient {
             headers: resp.headers,
             rateLimit: parseRateLimit(resp.headers),
         }
-
-        const text = await resp.text()
 
         if (!text) {
             if (resp.ok) return { data: {} as T, meta }
@@ -107,15 +107,24 @@ export class HTTPClient {
             }
 
             const err = (env as any).error ?? {}
+            const { code, message, ...details } = err
             throw new APIError(
                 resp.status,
-                String(err.code ?? "API_ERROR"),
-                String(err.message ?? "Request failed"),
-                json
+                String(code ?? "API_ERROR"),
+                String(message ?? "Request failed"),
+                json,
+                { details, retryAfterSec: retryAfter(resp.headers, details.retryAfter) }
             )
         }
 
         if (resp.ok) return { data: json as T, meta }
         throw new APIError(resp.status, "HTTP_ERROR", `HTTP ${resp.status}`, json)
     }
+}
+
+function retryAfter(headers: Headers, fromBody: unknown): number | undefined {
+    const raw = headers.get("Retry-After") ?? fromBody
+    if (raw === undefined || raw === null || raw === "") return undefined
+    const n = Number(raw)
+    return Number.isFinite(n) ? n : undefined
 }

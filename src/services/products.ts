@@ -27,16 +27,16 @@ export class ProductsService {
 
     // GET /products/{productId}
     async get(productId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("GET", `/products/${productId}`);
+        return this.http.request("GET", `/products/${encodeURIComponent(productId)}`);
     }
 
     // PATCH /products/{productId}
     async update(productId: string, payload: Record<string, any>): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("PATCH", `/products/${productId}`, { body: payload });
+        return this.http.request("PATCH", `/products/${encodeURIComponent(productId)}`, { body: payload });
     }
 
     // DELETE /products/{productId}
     async delete(productId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("DELETE", `/products/${productId}`);
+        return this.http.request("DELETE", `/products/${encodeURIComponent(productId)}`);
     }
 }

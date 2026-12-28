@@ -27,16 +27,16 @@ export class GroupsService {
 
     // GET /groups/{groupId}
     async get(groupId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("GET", `/groups/${groupId}`);
+        return this.http.request("GET", `/groups/${encodeURIComponent(groupId)}`);
     }
 
     // PATCH /groups/{groupId}
     async update(groupId: string, payload: Record<string, any>): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("PATCH", `/groups/${groupId}`, { body: payload });
+        return this.http.request("PATCH", `/groups/${encodeURIComponent(groupId)}`, { body: payload });
     }
 
     // DELETE /groups/{groupId}
     async delete(groupId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("DELETE", `/groups/${groupId}`);
+        return this.http.request("DELETE", `/groups/${encodeURIComponent(groupId)}`);
     }
 }

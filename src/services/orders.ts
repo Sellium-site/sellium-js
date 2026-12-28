@@ -29,11 +29,11 @@ export class OrdersService {
 
     // GET /orders/{orderId}
     async get(orderId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("GET", `/orders/${orderId}`);
+        return this.http.request("GET", `/orders/${encodeURIComponent(orderId)}`);
     }
 
     // PATCH /orders/{orderId}
     async update(orderId: string, payload: Record<string, any>): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("PATCH", `/orders/${orderId}`, { body: payload });
+        return this.http.request("PATCH", `/orders/${encodeURIComponent(orderId)}`, { body: payload });
     }
 }

@@ -27,16 +27,16 @@ export class CouponsService {
 
     // GET /coupons/{couponId}
     async get(couponId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("GET", `/coupons/${couponId}`);
+        return this.http.request("GET", `/coupons/${encodeURIComponent(couponId)}`);
     }
 
     // PATCH /coupons/{couponId}
     async update(couponId: string, payload: Record<string, any>): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("PATCH", `/coupons/${couponId}`, { body: payload });
+        return this.http.request("PATCH", `/coupons/${encodeURIComponent(couponId)}`, { body: payload });
     }
 
     // DELETE /coupons/{couponId}
     async delete(couponId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("DELETE", `/coupons/${couponId}`);
+        return this.http.request("DELETE", `/coupons/${encodeURIComponent(couponId)}`);
     }
 }

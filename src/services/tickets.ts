@@ -24,16 +24,16 @@ export class TicketsService {
 
     // GET /tickets/{ticketId}
     async get(ticketId: string): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("GET", `/tickets/${ticketId}`);
+        return this.http.request("GET", `/tickets/${encodeURIComponent(ticketId)}`);
     }
 
     // POST /tickets/{ticketId}/reply
     async reply(ticketId: string, payload: Record<string, any>): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("POST", `/tickets/${ticketId}/reply`, { body: payload });
+        return this.http.request("POST", `/tickets/${encodeURIComponent(ticketId)}/reply`, { body: payload });
     }
 
     // PATCH /tickets/{ticketId}
     async update(ticketId: string, payload: Record<string, any>): Promise<{ data: any; meta: ResponseMeta }> {
-        return this.http.request("PATCH", `/tickets/${ticketId}`, { body: payload });
+        return this.http.request("PATCH", `/tickets/${encodeURIComponent(ticketId)}`, { body: payload });
     }
 }

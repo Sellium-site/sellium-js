@@ -1,4 +1,3 @@
-// src/client.ts
 
 import { HTTPClient } from "./http"
 import type { ClientOptions } from "./types"
@@ -12,6 +11,7 @@ import { TicketsService } from "./services/tickets"
 import { FeedbackService } from "./services/feedback"
 import { GroupsService } from "./services/groups"
 import { BlacklistService } from "./services/blacklist"
+import { CheckoutService } from "./services/checkout"
 
 export class SelliumClient {
     private readonly http: HTTPClient
@@ -25,6 +25,7 @@ export class SelliumClient {
     public readonly feedback: FeedbackService
     public readonly groups: GroupsService
     public readonly blacklist: BlacklistService
+    public readonly checkout: CheckoutService
 
     constructor(opts: ClientOptions) {
         this.http = new HTTPClient(opts)
@@ -38,6 +39,7 @@ export class SelliumClient {
         this.feedback = new FeedbackService(this.http)
         this.groups = new GroupsService(this.http)
         this.blacklist = new BlacklistService(this.http)
+        this.checkout = new CheckoutService(this.http)
     }
 
     public request<T = any>(
